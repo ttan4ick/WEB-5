@@ -1,0 +1,10 @@
+{% extends "base.html" %}
+
+{% block content %}
+<meta charset="UTF-8">
+<h1>Nostalgy</h1>
+<h2> {{ user }} </h2>
+<h3>Hometown {{city}} </h3>
+<img src="{{ url_for('static', filename='img/hometown.png') }}" alt="Город">
+ 
+{% endblock %}

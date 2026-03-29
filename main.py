@@ -6,7 +6,9 @@ from flask_login import (
     login_required,
     current_user,
 )
+import requests
 import datetime
+import sys
 
 from backend.data import db_session
 from backend.data.models.users import User
@@ -20,9 +22,7 @@ from backend.data.api import jobs_api, users_api
 
 app = Flask(__name__)
 app.config["SECRET_KEY"] = "yandexlyceum_secret_key"
-app.config['PERMANENT_SESSION_LIFETIME'] = datetime.timedelta(
-    days=30
-)
+app.config["PERMANENT_SESSION_LIFETIME"] = datetime.timedelta(days=30)
 login_manager = LoginManager()
 login_manager.init_app(app)
 
@@ -257,6 +257,46 @@ def departaments_delete(id):
     else:
         abort(404)
     return redirect("/departaments")
+
+
+@app.route("/users_show/<int:user_id>")
+def users_show(user_id):
+    server_address = f"http://127.0.0.1:8080/api/users/{user_id}"
+    response = requests.get(server_address)
+    if response.status_code != 200:
+        return "Произошла ошибка в получении данных пользователя"
+    data = response.json()
+    users = data["users"]
+    city = users["city_from"]
+    name = users["name"]
+    surname = users["surname"]
+
+    server_address = "https://geocode-maps.yandex.ru/1.x/?"
+    api_key_geocode = "8013b162-6b42-4997-9691-77b7074026e0"
+    params = {"apikey": api_key_geocode, "geocode": "Moscow", "format": "json"}
+    response = requests.get(server_address, params=params)
+    if response.status_code != 200:
+        return "Произошла ошибка в получении координат города"
+    data = response.json()
+    pos = data["response"]["GeoObjectCollection"]["featureMember"][0]["GeoObject"][
+        "Point"
+    ]["pos"]
+    pos = ",".join(pos.split())
+
+    server_address = "https://static-maps.yandex.ru/v1?"
+    api_key_static = "f3a0fe3a-b07e-4840-a1da-06f18b2ddf13"
+    params = {"apikey": api_key_static, "ll": pos, "spn": "1,1", "format": "json"}
+    response = requests.get(server_address, params=params)
+    if response.status_code != 200:
+        return "Произошла ошибка в получении картинки города"
+    try:
+        with open("static/img/hometown.png", "wb") as file:
+            file.write(response.content)
+    except IOError as ex:
+        return "Ошибка записи временного файла"
+    return render_template(
+        "users_show.html", title="Родной город", user=f"{name} {surname}", city=city
+    )
 
 
 if __name__ == "__main__":

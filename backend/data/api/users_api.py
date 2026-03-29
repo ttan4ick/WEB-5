@@ -25,6 +25,7 @@ def get_users():
                     "email": item.email,
                     "hashed_password": item.hashed_password,
                     "modified_date": item.modified_date,
+                    'city_from': item.city_from,
                 }
                 for item in jobs
             ]
@@ -51,6 +52,7 @@ def get_one_user(user_id):
                 "email": users.email,
                 "hashed_password": users.hashed_password,
                 "modified_date": users.modified_date,
+                'city_from': users.city_from,
             }
         }
     )
@@ -71,6 +73,7 @@ def create_job():
             "address",
             "email",
             "hashed_password",
+            'city_from'
         ]
     ):
         return make_response(jsonify({"error": "Bad request"}), 400)
@@ -85,6 +88,7 @@ def create_job():
         address=request.json["address"],
         email=request.json["email"],
         hashed_password=request.json["hashed_password"],
+        city_from=request.json['city_from']
     )
     db_sess.add(user)
     db_sess.commit()
@@ -113,6 +117,8 @@ def editing_user(user_id):
         user.email = request.json["email"]
     if "hashed_password" in request.json:
         user.hashed_password = request.json["hashed_password"]
+    if 'city_from' in request.json:
+        user.city_from = request.json['city_from']
     db_sess.commit()
     return jsonify({"id": user.id})
 

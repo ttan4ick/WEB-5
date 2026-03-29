@@ -22,6 +22,7 @@ class User(SqlAlchemyBase, UserMixin):
     modified_date = sqlalchemy.Column(
         sqlalchemy.DateTime, default=datetime.datetime.now
     )
+    city_from = sqlalchemy.Column(sqlalchemy.String, nullable=True)
     jobs = relationship("Jobs", back_populates="user")
     departaments = relationship("Departament", back_populates="user")
 
